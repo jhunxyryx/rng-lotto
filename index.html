@@ -980,6 +980,7 @@
             gap: 8px;
             max-height: 180px;
             overflow-y: auto;
+            overflow-x: auto;
             padding-right: 4px;
         }
         .wallet-list::-webkit-scrollbar {
@@ -998,10 +999,13 @@
             padding: 8px 12px;
             border-radius: 12px;
             animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+            min-width: 0;
+            gap: 12px;
         }
         .wallet-balls {
             display: flex;
             gap: 4px;
+            flex-wrap: wrap;
         }
         .wallet-ball {
             width: 24px;
@@ -1028,6 +1032,8 @@
             border-radius: 50%;
             transition: background 0.2s;
             outline: none;
+            z-index: 10;
+            flex-shrink: 0;
         }
         .btn-remove-ticket:hover {
             background: rgba(244, 63, 94, 0.1);
@@ -1241,7 +1247,10 @@
             <div class="wallet-container">
                 <div class="wallet-header">
                     <div class="presets-label" style="margin-bottom: 0;">Ticket Wallet (<span id="walletSize">0</span>/5)</div>
-                    <button class="btn-add-wallet" id="btnAddWallet" onclick="addCurrentTicketToWallet()" disabled>+ Add Ticket</button>
+                    <div style="display: flex; gap: 8px;">
+                        <button class="btn-add-wallet" id="btnAddWallet" onclick="addCurrentTicketToWallet()" disabled>+ Add Ticket</button>
+                        <button class="btn-add-wallet" id="btnGenerateAndAdd" onclick="generateAndAddToWallet()">Generate + Add</button>
+                    </div>
                 </div>
                 <div class="wallet-list" id="walletList">
                     <div style="text-align: center; color: var(--text-muted); font-size: 12px; padding: 15px 0;" id="emptyWalletMsg">
@@ -2345,6 +2354,7 @@
         let simDrawsCount = 0;
         let simWonAmount = 0;
         let savedWalletTickets = [];
+        let emptyWalletMsgEl = null;
         
         let matchTiers = {
             3: 0,
@@ -2409,6 +2419,12 @@
             logToTerminal(`[System] Locked in new target ticket: ${currentlyGeneratedNumbers.join(", ")} (Max: ${currentMaxRange}). Ready to play!`);
         }
 
+        // Wrapper for Generate + Add to properly await async generation
+        async function generateAndAddToWallet() {
+            await generateAndShow();
+            addCurrentTicketToWallet();
+        }
+
         // Wallet management functions
         function addCurrentTicketToWallet() {
             if (!currentlyGeneratedNumbers || currentlyGeneratedNumbers.length === 0) return;
@@ -2443,16 +2459,20 @@
         function renderWallet() {
             const walletList = document.getElementById("walletList");
             const walletSize = document.getElementById("walletSize");
-            const emptyWalletMsg = document.getElementById("emptyWalletMsg");
+            
+            // Initialize emptyWalletMsgEl on first call
+            if (!emptyWalletMsgEl) {
+                emptyWalletMsgEl = document.getElementById("emptyWalletMsg");
+            }
             
             walletSize.innerText = savedWalletTickets.length;
             walletList.innerHTML = "";
             
             if (savedWalletTickets.length === 0) {
-                emptyWalletMsg.style.display = "block";
-                walletList.appendChild(emptyWalletMsg);
+                emptyWalletMsgEl.style.display = "block";
+                walletList.appendChild(emptyWalletMsgEl);
             } else {
-                emptyWalletMsg.style.display = "none";
+                emptyWalletMsgEl.style.display = "none";
                 savedWalletTickets.forEach((ticket, idx) => {
                     const item = document.createElement("div");
                     item.className = "wallet-item";
