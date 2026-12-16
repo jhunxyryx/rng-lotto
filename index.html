@@ -1141,6 +1141,14 @@
                 <summary>⚙️ Advanced Constraints</summary>
                 <div class="advanced-content">
                     <div class="constraint-row">
+                        <label for="generatorMode">Generator Mode</label>
+                        <select id="generatorMode" class="constraint-select">
+                            <option value="math">Math.random Mode</option>
+                            <option value="crypto" selected>Crypto Mode</option>
+                            <option value="both">Both</option>
+                        </select>
+                    </div>
+                    <div class="constraint-row">
                         <label for="constraintOddEven">Force Balanced Odd/Even (50/50)</label>
                         <input type="checkbox" id="constraintOddEven">
                     </div>
